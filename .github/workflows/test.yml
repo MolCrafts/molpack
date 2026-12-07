@@ -33,7 +33,7 @@ jobs:
       with:
         persist-credentials: false
     - uses: MolCrafts/molcrafts-ci/actions/setup-molci@3cc26f4ff1b8b6d09365d677c4a05cc8cbb70a76
-    - uses: MolCrafts/molcrafts-ci/actions/setup-partners@3cc26f4ff1b8b6d09365d677c4a05cc8cbb70a76
+    - uses: MolCrafts/molcrafts-ci/actions/setup-partners@bcf11fbb7ee5e653e7335f33f56b026f8c280338
     - uses: MolCrafts/molcrafts-ci/actions/setup-rust@3cc26f4ff1b8b6d09365d677c4a05cc8cbb70a76
       with:
         cache: molpack
@@ -53,7 +53,7 @@ jobs:
       with:
         persist-credentials: false
     - uses: MolCrafts/molcrafts-ci/actions/setup-molci@3cc26f4ff1b8b6d09365d677c4a05cc8cbb70a76
-    - uses: MolCrafts/molcrafts-ci/actions/setup-partners@3cc26f4ff1b8b6d09365d677c4a05cc8cbb70a76
+    - uses: MolCrafts/molcrafts-ci/actions/setup-partners@bcf11fbb7ee5e653e7335f33f56b026f8c280338
     - uses: MolCrafts/molcrafts-ci/actions/setup-rust@3cc26f4ff1b8b6d09365d677c4a05cc8cbb70a76
       with:
         cache: molpack
