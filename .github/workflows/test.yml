@@ -38,7 +38,7 @@ jobs:
       with:
         cache: molpack
         workspaces: ../molpy -> target
-    - uses: MolCrafts/molcrafts-ci/actions/setup-python@3cc26f4ff1b8b6d09365d677c4a05cc8cbb70a76
+    - uses: MolCrafts/molcrafts-ci/actions/setup-python@bcf11fbb7ee5e653e7335f33f56b026f8c280338
     - run: molci platform native
   platform:
     name: test / platform (${{ matrix.lane }})
@@ -58,7 +58,7 @@ jobs:
       with:
         cache: molpack
         workspaces: ../molpy -> target
-    - uses: MolCrafts/molcrafts-ci/actions/setup-python@3cc26f4ff1b8b6d09365d677c4a05cc8cbb70a76
+    - uses: MolCrafts/molcrafts-ci/actions/setup-python@bcf11fbb7ee5e653e7335f33f56b026f8c280338
     - run: molci platform ${{ matrix.lane }}
   result:
     name: test / result
