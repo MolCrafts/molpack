@@ -58,7 +58,7 @@ jobs:
           [ "$GITHUB_REF_NAME" = "v$version" ] || { echo "::error::tag $GITHUB_REF_NAME is not v$version"; exit 1; }
           git merge-base --is-ancestor "$GITHUB_SHA" origin/master || { echo "::error::tag is not on master"; exit 1; }
       - name: Exact upstream master verification
-        uses: MolCrafts/molcrafts-ci/actions/release-verify@3cc26f4ff1b8b6d09365d677c4a05cc8cbb70a76
+        uses: MolCrafts/molcrafts-ci/actions/release-verify@bcf11fbb7ee5e653e7335f33f56b026f8c280338
         env:
           GH_TOKEN: ${{ github.token }}
         with:
