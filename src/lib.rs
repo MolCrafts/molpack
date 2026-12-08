@@ -1,10 +1,11 @@
 //! # molpack
 //!
-//! Packmol-grade molecular packing in pure Rust. Produces a non-overlapping
-//! arrangement of N molecule types with copy counts and geometric restraints,
-//! using a faithful port of Packmol's GENCAN-driven three-phase algorithm
-//! (Martínez et al. 2009). Correctness is checked against Packmol's reference
-//! output for five canonical workloads.
+//! Builds initial configurations for molecular simulation. Produces a
+//! non-overlapping arrangement of N molecule types with copy counts and
+//! geometric restraints, using a faithful port of Packmol's GENCAN-driven
+//! three-phase algorithm (Martínez et al. 2009). The five Packmol example
+//! workloads ship as programs under `examples/`; the test suite does not
+//! compare their output with Packmol's.
 //!
 //! It depends on the `molcrafts-molrs` crate for shared data structures
 //! (always-on `core`) and, behind the `io` feature, its file I/O module.
