@@ -9,6 +9,9 @@ description = "Python bindings for molpack molecular packing (Packmol port)"
 requires-python = ">=3.12"
 readme = "README.md"
 license = "BSD-3-Clause"
+# LICENSE-MIT is the Packmol notice for the ported sources; both files are
+# copies of the ones at the repository root.
+license-files = ["LICENSE", "LICENSE-MIT"]
 # The native API needs molpy 0.20.1; capsules also require matching source builds.
 dependencies = [
   "numpy>=2.0",
@@ -116,7 +119,7 @@ indent-style = "space"
 
 [tool.uv.sources]
 molcrafts-molpy = { path = "../../molpy/molpy", editable = true }
-molcrafts-ci = { git = "https://github.com/MolCrafts/molcrafts-ci", rev = "3cc26f4ff1b8b6d09365d677c4a05cc8cbb70a76" }
+molcrafts-ci = { git = "https://github.com/MolCrafts/molcrafts-ci", rev = "f545bed45f7b6314d81b926fdb7e819f040eeafd" }
 
 [tool.ty]
 [tool.ty.environment]
