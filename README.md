@@ -5,93 +5,18 @@
 [![PyPI](https://img.shields.io/pypi/v/molcrafts-molpack?label=PyPI)](https://pypi.org/project/molcrafts-molpack/)
 [![License](https://img.shields.io/badge/license-BSD--3--Clause-blue)](LICENSE)
 
-molpack builds initial configurations for molecular simulation. It places
-copies of molecule templates in a region of space so that no two atoms overlap
-and every geometric restraint is met. molpack is written in Rust and is used in
-three forms that share one engine: a `molpack` executable that reads
-Packmol-style `.inp` files, a Rust library (crate `molcrafts-molpack`, library
-name `molpack`) and a Python package. Its rigid-body solver is a port of
-[Packmol](https://m3g.github.io/packmol/); structures, regions and file formats
-come from `molrs`, the Rust core of [molpy](https://github.com/MolCrafts/molpy).
+## Vision
 
-Packing is usually done by Packmol, a standalone program driven by input files:
-a system prepared in a script is written to disk, packed by a separate process
-and read back. Its model is one of rigid bodies, and some systems are out of
-reach of that model. In a dense polymer melt the chains interpenetrate, and no
-downhill search over rigid placements arrives at such a state. molpack is built
-to make packing an operation on the data model the rest of the tool chain
-already uses: every interface lowers to the same targets, copy counts and
-restraints, and a run takes and returns a `Frame`, while existing `.inp` files
-keep working. Packing methods are peers behind one interface. Rigid-body GENCAN
-descent, configurational-bias chain growth and lattice growth consume the same
-targets and restraints, are judged by the same objective and return the same
-result. The solvers construct geometry only; chemical information,
-conformational priors and force fields are supplied by the caller.
-
-molpack is under active development and has not reached 1.0. Public interfaces
-may change between minor releases.
-
-## Installing molpack
-
-| Interface | Package | Install |
-| --- | --- | --- |
-| Command line | crates.io `molcrafts-molpack`, feature `cli` | `cargo install molcrafts-molpack --features cli` |
-| Rust ≥ 1.91 | crates.io `molcrafts-molpack` | `cargo add molcrafts-molpack` |
-| Python ≥ 3.12 | PyPI `molcrafts-molpack` | `pip install molcrafts-molpack` |
-
-The crate enables no feature by default. `io` reads templates and writes the
-output through the molrs file formats, `cli` builds the `molpack` executable
-and implies `io`, and `rayon` evaluates the objective in parallel.
-
-The Python wheel is built with `rayon` and without `io`: structures are loaded
-with `molcrafts-molpy`, which is installed as a dependency, and passed to
-molpack as frames. Wheels are built for CPython 3.12 and 3.13 on Linux and
-macOS; other platforms build the source distribution with a Rust toolchain.
-
-The registries currently carry release 0.4.0, whose Python package depends on
-the retired `molcrafts-molrs` package. This README describes version 0.8.0 of
-the source tree, which depends on molpy 0.20.1.
-
-See the [installation chapter](https://docs.molcrafts.org/molpack/install/) for
-the remaining details.
-
-## Building from source
-
-molpack is built against a [molpy](https://github.com/MolCrafts/molpy) checkout
-placed next to this repository, at the revision recorded as `MOLPY_REF` in
-`.github/partners.env`. The Rust toolchain is pinned by `rust-toolchain.toml`.
-Build output goes to `../molpy/target`, which both repositories share.
-
-```bash
-git clone https://github.com/MolCrafts/molpack.git
-git clone https://github.com/MolCrafts/molpy.git
-cd molpack
-git -C ../molpy checkout "$(sed -n 's/^MOLPY_REF=//p' .github/partners.env)"
-cargo build --release --features cli
-cargo test --locked --lib --features cli
-cargo test --locked --doc --features cli
-```
-
-The Python wheel and the complete set of checks are run by
-[`molci`](https://github.com/MolCrafts/molcrafts-ci), which needs Python 3.12
-and uv:
-
-```bash
-uv sync --project python --locked --group dev --no-install-project --no-install-package molcrafts-molpy
-uv run --project python molci verify
-```
-
-Both Python wheels, molpy and molpack, must be built from the same molpy
-sources with the same compiler; a frame or region from a mismatched build is
-refused with `ValueError`. [CONTRIBUTING.md](CONTRIBUTING.md) describes the
-individual gates.
+A researcher designing a mixture should be able to specify its composition and
+geometry once, then try different ways of packing it. molpack brings that
+choice into the same workflow that prepares the molecules and inspects the
+resulting configuration.
 
 ## Example
 
-A packing job states the molecule templates, the number of copies of each and
-the region each must stay in. As a Packmol-style script, run with
-`molpack mixture.inp`, 1000 water and 400 urea molecules are packed into a
-40 Å cube:
+Start in [the mixture example directory](examples/pack_mixture) with
+`water.pdb` and `urea.pdb`. Running `molpack mixture.inp` with the following
+input places 1,000 water molecules and 400 urea molecules in a 40 Å cube.
 
 ```text
 tolerance 2.0
@@ -160,58 +85,75 @@ The script and the Python passage are taken from
 [`python/examples/pack_mixture.py`](python/examples/pack_mixture.py); the Rust
 passage is the example in the crate documentation. Lengths are in ångströms.
 
-## Capabilities
+## One packing problem, several solvers
 
-- Packing engines
-  - `GencanPack`: rigid-body packing by the Packmol algorithm, with
-    restraint-only initial placement, per-type and all-type optimization
-    phases, radius scaling, the `movebad` heuristic for stalled molecules and
-    the GENCAN solver with its SPG and conjugate-gradient inner iterations
-  - `CbmcGrow`: configurational-bias chain growth for polymers, with retraction
-    and local relaxation
-  - `LatticeGrow`: self-avoiding walks on a diamond lattice for melt densities
-  - `Pipeline`: several engines run in sequence on one system, with repeat and
-    guard combinators and post-stage invariants
-  - Restart of `GencanPack` from the result of an earlier run
-- Targets
-  - Copy count, name, fixed position and orientation, centring mode, rotation
-    bounds
-  - Per-target and per-atom radii, short-range radii and overlap-penalty
-    weights
-  - All-atom and coarse-grained templates
-- Restraints
-  - Regions from molrs: sphere, cuboid, parallelepiped, half-space, cylinder,
-    ellipsoid, closed triangle mesh, union of spheres, and their complements,
-    intersections and unions
-  - Restraints on a whole molecule or on a subset of its atoms, and global
-    restraints applied to every target
-  - Periodic boundaries: orthorhombic boxes and triclinic cells
-  - Distribution matching over all copies of a species: Gaussian, exponential
-    and tabulated profiles along a plane normal or around a point
-  - `SelfSeparation`: a minimum centre-to-centre distance between copies
-  - User-defined restraints in Rust and in Python
-- Conformation
-  - Growth priors: uniform, template and rotational-isomeric-state torsion
-    distributions; template and worm-like-chain bond angles
-  - In-loop optimizers over the molrs `Optimizer` trait, including
-    `TorsionMcOptimizer`, a Metropolis sampler of rotatable bonds
-- Packmol input
-  - Global keywords: `tolerance`, `seed`, `filetype`, `output`, `nloop`, `pbc`,
-    `cell`, `avoid_overlap`
-  - Structure keywords: `number`, `center`, `centerofmass`, `fixed`, `radius`,
-    `fscale`, `short_radius`, `short_radius_scale`, `atoms`
-  - Restraint keywords: `inside` and `outside` with `box`, `cube`, `sphere`,
-    `ellipsoid` and `cylinder`; `over`, `above` and `below` with `plane`
-  - Unknown keywords are rejected
-- File formats, through molrs
-  - Read and write: PDB, XYZ and extended XYZ, MOL2, GRO, CIF, VASP POSCAR,
-    XSF, Gaussian cube, LAMMPS data, LAMMPS dump
-  - Read only: SDF and MOL, AMBER inpcrd
-- Run control
-  - Callbacks: progress report, LAMMPS-style log, early stop, extended XYZ
-    trajectory, and user-defined callbacks in Rust and in Python
-  - Seeded random number generation
-  - Parallel objective evaluation with Rayon
+Every solver receives targets, copy counts and geometric restraints.
+Rigid-body descent, configurational-bias chain growth and lattice growth share
+an objective, so the resulting configurations can be assessed with the same
+convergence measures.
+
+The command line and the Python and Rust APIs use one engine. The rigid-body
+solver derives from [Packmol](https://m3g.github.io/packmol/).
+[molpy](https://github.com/MolCrafts/molpy) supplies structures, regions and
+file formats through its molrs core.
+
+molpack is under active development and has not reached 1.0. Public interfaces
+may change between minor releases.
+
+## Installing molpack
+
+| Interface | Package | Install |
+| --- | --- | --- |
+| Command line | crates.io `molcrafts-molpack`, feature `cli` | `cargo install molcrafts-molpack --features cli` |
+| Rust ≥ 1.91 | crates.io `molcrafts-molpack` | `cargo add molcrafts-molpack` |
+| Python ≥ 3.12 | PyPI `molcrafts-molpack` | `pip install molcrafts-molpack` |
+
+The crate enables no feature by default. `io` reads templates and writes the
+output through the molrs file formats, `cli` builds the `molpack` executable
+and implies `io`, and `rayon` evaluates the objective in parallel.
+
+The Python wheel is built with `rayon` and without `io`: structures are loaded
+with `molcrafts-molpy`, which is installed as a dependency, and passed to
+molpack as frames. Wheels are built for CPython 3.12 and 3.13 on Linux and
+macOS; other platforms build the source distribution with a Rust toolchain.
+
+The registries currently carry release 0.4.0, whose Python package depends on
+the retired `molcrafts-molrs` package. This README describes version 0.8.0 of
+the source tree, which depends on molpy 0.20.1.
+
+See the [installation chapter](https://docs.molcrafts.org/molpack/install/) for
+the remaining details.
+
+## Building from source
+
+molpack is built against a [molpy](https://github.com/MolCrafts/molpy) checkout
+placed next to this repository, at the revision recorded as `MOLPY_REF` in
+`.github/partners.env`. The Rust toolchain is pinned by `rust-toolchain.toml`.
+Build output goes to `../molpy/target`, which both repositories share.
+
+```bash
+git clone https://github.com/MolCrafts/molpack.git
+git clone https://github.com/MolCrafts/molpy.git
+cd molpack
+git -C ../molpy checkout "$(sed -n 's/^MOLPY_REF=//p' .github/partners.env)"
+cargo build --release --features cli
+cargo test --locked --lib --features cli
+cargo test --locked --doc --features cli
+```
+
+The Python wheel and the complete set of checks are run by
+[`molci`](https://github.com/MolCrafts/molcrafts-ci), which needs Python 3.12
+and uv:
+
+```bash
+uv sync --project python --locked --group dev --no-install-project --no-install-package molcrafts-molpy
+uv run --project python molci verify
+```
+
+Both Python wheels, molpy and molpack, must be built from the same molpy
+sources with the same compiler; a frame or region from a mismatched build is
+refused with `ValueError`. [CONTRIBUTING.md](CONTRIBUTING.md) describes the
+individual gates.
 
 ## Documentation
 
@@ -268,3 +210,56 @@ as pull requests. Security issues should be reported as described in
 molpack is distributed under the [BSD 3-Clause License](LICENSE). The parts
 ported from Packmol retain its MIT notice, reproduced in
 [LICENSE-MIT](LICENSE-MIT).
+
+## Capabilities
+
+- Packing engines
+  - `GencanPack`: rigid-body packing by the Packmol algorithm, with
+    restraint-only initial placement, per-type and all-type optimization
+    phases, radius scaling, the `movebad` heuristic for stalled molecules and
+    the GENCAN solver with its SPG and conjugate-gradient inner iterations
+  - `CbmcGrow`: configurational-bias chain growth for polymers, with retraction
+    and local relaxation
+  - `LatticeGrow`: self-avoiding walks on a diamond lattice for melt densities
+  - `Pipeline`: several engines run in sequence on one system, with repeat and
+    guard combinators and post-stage invariants
+  - Restart of `GencanPack` from the result of an earlier run
+- Targets
+  - Copy count, name, fixed position and orientation, centring mode, rotation
+    bounds
+  - Per-target and per-atom radii, short-range radii and overlap-penalty
+    weights
+  - All-atom and coarse-grained templates
+- Restraints
+  - Regions from molrs: sphere, cuboid, parallelepiped, half-space, cylinder,
+    ellipsoid, closed triangle mesh, union of spheres, and their complements,
+    intersections and unions
+  - Restraints on a whole molecule or on a subset of its atoms, and global
+    restraints applied to every target
+  - Periodic boundaries: orthorhombic boxes and triclinic cells
+  - Distribution matching over all copies of a species: Gaussian, exponential
+    and tabulated profiles along a plane normal or around a point
+  - `SelfSeparation`: a minimum centre-to-centre distance between copies
+  - User-defined restraints in Rust and in Python
+- Conformation
+  - Growth priors: uniform, template and rotational-isomeric-state torsion
+    distributions; template and worm-like-chain bond angles
+  - In-loop optimizers over the molrs `Optimizer` trait, including
+    `TorsionMcOptimizer`, a Metropolis sampler of rotatable bonds
+- Packmol input
+  - Global keywords: `tolerance`, `seed`, `filetype`, `output`, `nloop`, `pbc`,
+    `cell`, `avoid_overlap`
+  - Structure keywords: `number`, `center`, `centerofmass`, `fixed`, `radius`,
+    `fscale`, `short_radius`, `short_radius_scale`, `atoms`
+  - Restraint keywords: `inside` and `outside` with `box`, `cube`, `sphere`,
+    `ellipsoid` and `cylinder`; `over`, `above` and `below` with `plane`
+  - Unknown keywords are rejected
+- File formats, through molrs
+  - Read and write: PDB, XYZ and extended XYZ, MOL2, GRO, CIF, VASP POSCAR,
+    XSF, Gaussian cube, LAMMPS data, LAMMPS dump
+  - Read only: SDF and MOL, AMBER inpcrd
+- Run control
+  - Callbacks: progress report, LAMMPS-style log, early stop, extended XYZ
+    trajectory, and user-defined callbacks in Rust and in Python
+  - Seeded random number generation
+  - Parallel objective evaluation with Rayon
