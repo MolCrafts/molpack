@@ -39,8 +39,11 @@ needs molrs's `ff` feature; enable it on your own `molcrafts-molrs` dependency.
 
 ```toml
 # Cargo.toml — common combinations
-molcrafts-molpack = { version = "0.5", features = ["io", "rayon"] }
+molcrafts-molpack = { version = "0.8", features = ["io", "rayon"] }
 ```
+
+The registries currently carry release 0.4.0; version 0.8.0 is the source
+tree, built as described under [Build from source](#build-from-source).
 
 ## Python binding
 

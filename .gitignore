@@ -18,6 +18,8 @@ __pycache__/
 .tox/
 dist/
 *.egg-info/
+# A lock resolved against the sibling ../molpy checkout records that checkout's metadata, not the pin.
+uv.lock
 # pytest-benchmark cache (regenerated on each run)
 .benchmarks/
 
