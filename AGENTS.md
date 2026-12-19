@@ -58,12 +58,12 @@ User instructions take precedence.
 - Required sibling: `../molpy`, repository `MolCrafts/molpy`.
   Cargo uses `../molpy/crates/molrs`; Python also uses `molrs-ffi`.
 - `.github/partners.env` records immutable molpy and MolCrafts CI revisions.
-  Keep Cargo/uv metadata and `rust-toolchain.toml` consistent with that source.
+  Keep Cargo metadata and `rust-toolchain.toml` consistent with that source.
   Verification rejects a mismatched or dirty sibling; never change a user's
   checkout automatically to satisfy a check.
 - Publish shared infrastructure before pinning it in a consumer. Use
   `molci partners pin-ci <sha>` to update Actions, hooks and the CI dependency
-  together, including `python/uv.lock`.
+  together.
 - `.cargo/config.toml` shares `../molpy/target` across Rust and Python builds.
   Use an explicit `CARGO_TARGET_DIR` when an isolated worktree needs that cache.
 - Features: no library defaults; `io` enables format IO, `cli` adds clap + IO,

@@ -146,7 +146,7 @@ The Python wheel and the complete set of checks are run by
 and uv:
 
 ```bash
-uv sync --project python --locked --group dev --no-install-project --no-install-package molcrafts-molpy
+uv sync --project python --group dev --no-install-project --no-install-package molcrafts-molpy
 uv run --project python molci verify
 ```
 

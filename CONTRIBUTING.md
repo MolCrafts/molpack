@@ -17,7 +17,7 @@ workspace/
 Run these commands from the repository root:
 
 ```bash
-uv sync --project python --locked --group dev --no-install-project --no-install-package molcrafts-molpy
+uv sync --project python --group dev --no-install-project --no-install-package molcrafts-molpy
 uv run --project python molci doctor --install-hooks
 uv run --project python molci verify
 ```
@@ -61,18 +61,18 @@ shell test script is needed.
 
 ## Dependency pins
 
-`.github/partners.env` pins molpy and the shared CI implementation. Cargo and
-uv lock files record package metadata. To update molpy, use a matching sibling
-worktree, change `MOLPY_REF`, and regenerate the locks:
+`.github/partners.env` pins molpy and the shared CI implementation. Python
+takes molpy from the sibling checkout as an editable path source. To update
+molpy, use a matching sibling worktree, change `MOLPY_REF`, and refresh the
+Cargo locks:
 
 ```bash
 cargo update -w
 cargo update --manifest-path python/Cargo.toml -w
-uv lock --directory python
 ```
 
 Publish a shared CI revision before updating consumers. The existing command
-updates Actions, hooks, the CI pin and the locked Python dependency together:
+updates Actions, hooks, the CI pin and the Python CI dependency together:
 
 ```bash
 uv run --project python molci partners pin-ci <full-published-commit-sha>
