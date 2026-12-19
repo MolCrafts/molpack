@@ -58,12 +58,12 @@ User instructions take precedence.
 - Required sibling: `../molpy`, repository `MolCrafts/molpy`.
   Cargo uses `../molpy/crates/molrs`; Python also uses `molrs-ffi`.
 - `.github/partners.env` records immutable molpy and MolCrafts CI revisions.
-  Keep Cargo/uv metadata and `rust-toolchain.toml` consistent with that source.
+  Keep Cargo metadata and `rust-toolchain.toml` consistent with that source.
   Verification rejects a mismatched or dirty sibling; never change a user's
   checkout automatically to satisfy a check.
 - Publish shared infrastructure before pinning it in a consumer. Use
   `molci partners pin-ci <sha>` to update Actions, hooks and the CI dependency
-  together, including `python/uv.lock`.
+  together.
 - `.cargo/config.toml` shares `../molpy/target` across Rust and Python builds.
   Use an explicit `CARGO_TARGET_DIR` when an isolated worktree needs that cache.
 - Features: no library defaults; `io` enables format IO, `cli` adds clap + IO,
@@ -93,9 +93,9 @@ User instructions take precedence.
 - Focused Rust tests: `cargo test --locked --lib --features cli <filter>`.
   Full verification includes formatting, Clippy, Rust features/standalone CLI,
   locked dependencies, matching non-editable wheels, pytest, types and strict docs.
-- `origin` is the Roy-Kid fork; `upstream` is MolCrafts. Work on a feature branch
-  and open a PR. Never push directly to upstream master, force-push or rebase an
-  upstream branch. Do not merge or publish without the user's instruction.
+- `origin` is the Roy-Kid fork; `upstream` is MolCrafts. Commit on `dev`, with no
+  feature branches; pull requests target `dev`. Never push directly to upstream
+  master, force-push or rebase an upstream branch. Do not merge or publish without the user's instruction.
 
 ## Scope of future work
 

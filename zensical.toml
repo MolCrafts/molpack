@@ -4,7 +4,7 @@
 
 [project]
 site_name = "molpack"
-site_description = "Packmol-grade molecular packing in pure Rust, with Python bindings."
+site_description = "Builds initial configurations for molecular simulation: a Rust library, a molpack executable for Packmol-style input files, and a Python package."
 site_url = "https://docs.molcrafts.org/molpack/"
 repo_url = "https://github.com/MolCrafts/molpack"
 repo_name = "MolCrafts/molpack"
