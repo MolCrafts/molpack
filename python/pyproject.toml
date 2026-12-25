@@ -119,7 +119,7 @@ indent-style = "space"
 
 [tool.uv.sources]
 molcrafts-molpy = { path = "../../molpy/molpy", editable = true }
-molcrafts-ci = { git = "https://github.com/MolCrafts/molcrafts-ci", rev = "187da7ebaf00fdca4310d9dd5b0fd65d0f5d66cd" }
+molcrafts-ci = { git = "https://github.com/MolCrafts/molcrafts-ci", rev = "528483937eb9eda74781a4c1f21e60d562603786" }
 
 [tool.ty]
 [tool.ty.environment]
