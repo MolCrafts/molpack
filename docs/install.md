@@ -71,7 +71,7 @@ print(molpack.GencanPack)
 
 When you are modifying the crate or Python binding, check out **molpy** as a
 sibling (path deps resolve `../molpy/crates/molrs`). The partner revision is
-recorded in `.github/partners.env`. Build both wheels from that molpy checkout
+recorded in `.github/ci.toml`. Build both wheels from that molpy checkout
 with the same Rust toolchain: a frame or region capsule from another source,
 compiler or handle layout is rejected with `ValueError`.
 

@@ -30,7 +30,7 @@ doc = [
 ]
 
 # PEP 735 dependency groups — the single source of truth for dev-time
-# deps used by .github/workflows/test.yml.
+# deps used by scripts/ci.sh.
 #
 # Install with `pip install --group <name>` (pip 25.1+) from this directory.
 [dependency-groups]
@@ -51,7 +51,6 @@ dev = [
   {include-group = "typecheck"},
   {include-group = "test"},
   "maturin",
-  "molcrafts-ci",
 ]
 # Documentation build: `zensical build` reads zensical.toml (docs → site).
 # Theme: `theme.name = "molcrafts"` (molcrafts-zensical-theme on PyPI).
@@ -119,7 +118,6 @@ indent-style = "space"
 
 [tool.uv.sources]
 molcrafts-molpy = { path = "../../molpy/molpy", editable = true }
-molcrafts-ci = { git = "https://github.com/MolCrafts/molcrafts-ci", rev = "528483937eb9eda74781a4c1f21e60d562603786" }
 
 [tool.ty]
 [tool.ty.environment]

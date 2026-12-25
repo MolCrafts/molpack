@@ -128,7 +128,7 @@ the remaining details.
 
 molpack is built against a [molpy](https://github.com/MolCrafts/molpy) checkout
 placed next to this repository, at the revision recorded as `MOLPY_REF` in
-`.github/partners.env`. The Rust toolchain is pinned by `rust-toolchain.toml`.
+`.github/ci.toml`. The Rust toolchain is pinned by `rust-toolchain.toml`.
 Build output goes to `../molpy/target`, which both repositories share.
 
 ```bash
@@ -141,19 +141,19 @@ cargo test --locked --lib --features cli
 cargo test --locked --doc --features cli
 ```
 
-The Python wheel and the complete set of checks are run by
-[`molci`](https://github.com/MolCrafts/molcrafts-ci), which needs Python 3.12
-and uv:
+The checks, listed in `.github/ci.toml`, are run by
+[`molci`](https://github.com/MolCrafts/molcrafts-ci). `python` builds both Python
+wheels and tests them:
 
 ```bash
-uv sync --project python --group dev --no-install-project --no-install-package molcrafts-molpy
-uv run --project python molci verify
+uv tool install "molcrafts-ci @ git+https://github.com/MolCrafts/molcrafts-ci@v1"
+molci check python
 ```
 
 Both Python wheels, molpy and molpack, must be built from the same molpy
 sources with the same compiler; a frame or region from a mismatched build is
 refused with `ValueError`. [CONTRIBUTING.md](CONTRIBUTING.md) describes the
-individual gates.
+individual checks.
 
 ## Documentation
 

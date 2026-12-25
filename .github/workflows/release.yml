@@ -1,6 +1,6 @@
 name: release
 
-# A `v*` tag on MolCrafts/molpack: .github/workflows/test.yml (every job), then
+# A `v*` tag on MolCrafts/molpack, whose commit passed test.yml on master:
 # crates.io (molcrafts-molpack), PyPI (Linux and universal2 macOS wheels for
 # Python 3.12 and 3.13, plus the sdist), and the GitHub Release. molrs is
 # checked out by setup-partners into ../molpy at the
@@ -51,19 +51,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           fetch-depth: 0
-      - name: The tag is the package version, on master
-        if: needs.context.outputs.publish == 'true'
-        run: |
-          version=$(python3 -c 'import tomllib; print(tomllib.load(open("Cargo.toml", "rb"))["package"]["version"])')
-          [ "$GITHUB_REF_NAME" = "v$version" ] || { echo "::error::tag $GITHUB_REF_NAME is not v$version"; exit 1; }
-          git merge-base --is-ancestor "$GITHUB_SHA" origin/master || { echo "::error::tag is not on master"; exit 1; }
-      - name: Exact upstream master verification
-        uses: MolCrafts/molcrafts-ci/actions/release-verify@528483937eb9eda74781a4c1f21e60d562603786
-        env:
-          GH_TOKEN: ${{ github.token }}
-        with:
-          profile: molpack
-          publish: ${{ needs.context.outputs.publish }}
+      - uses: MolCrafts/molcrafts-ci/actions/setup-molci@v1
+      # On a tag: it is the version, it is on master, and test.yml passed there.
+      - env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: molci release-ready --version-file Cargo.toml
 
   crate:
     name: release / crate
