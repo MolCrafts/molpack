@@ -35,7 +35,7 @@ defaults:
 jobs:
   context:
     name: release
-    uses: MolCrafts/molcrafts-ci/.github/workflows/context.yml@187da7ebaf00fdca4310d9dd5b0fd65d0f5d66cd
+    uses: MolCrafts/molcrafts-ci/.github/workflows/context.yml@528483937eb9eda74781a4c1f21e60d562603786
     with:
       profile: molpack
 
@@ -58,7 +58,7 @@ jobs:
           [ "$GITHUB_REF_NAME" = "v$version" ] || { echo "::error::tag $GITHUB_REF_NAME is not v$version"; exit 1; }
           git merge-base --is-ancestor "$GITHUB_SHA" origin/master || { echo "::error::tag is not on master"; exit 1; }
       - name: Exact upstream master verification
-        uses: MolCrafts/molcrafts-ci/actions/release-verify@187da7ebaf00fdca4310d9dd5b0fd65d0f5d66cd
+        uses: MolCrafts/molcrafts-ci/actions/release-verify@528483937eb9eda74781a4c1f21e60d562603786
         env:
           GH_TOKEN: ${{ github.token }}
         with:
@@ -72,8 +72,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - uses: MolCrafts/molcrafts-ci/actions/setup-partners@187da7ebaf00fdca4310d9dd5b0fd65d0f5d66cd
-      - uses: MolCrafts/molcrafts-ci/actions/setup-rust@187da7ebaf00fdca4310d9dd5b0fd65d0f5d66cd
+      - uses: MolCrafts/molcrafts-ci/actions/setup-partners@528483937eb9eda74781a4c1f21e60d562603786
+      - uses: MolCrafts/molcrafts-ci/actions/setup-rust@528483937eb9eda74781a4c1f21e60d562603786
         with:
           cache: molpack-release
           workspaces: ../molpy -> target
@@ -89,8 +89,8 @@ jobs:
       id-token: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - uses: MolCrafts/molcrafts-ci/actions/setup-partners@187da7ebaf00fdca4310d9dd5b0fd65d0f5d66cd
-      - uses: MolCrafts/molcrafts-ci/actions/setup-rust@187da7ebaf00fdca4310d9dd5b0fd65d0f5d66cd
+      - uses: MolCrafts/molcrafts-ci/actions/setup-partners@528483937eb9eda74781a4c1f21e60d562603786
+      - uses: MolCrafts/molcrafts-ci/actions/setup-rust@528483937eb9eda74781a4c1f21e60d562603786
         with:
           cache: molpack-release
           workspaces: ../molpy -> target
@@ -108,24 +108,23 @@ jobs:
 
   # One wheel per OS per supported Python; each macOS wheel is universal2.
   wheels:
-    name: release / wheels (${{ matrix.os }}, ${{ matrix.python }})
+    name: release / wheels (ubuntu-latest, ${{ matrix.python }})
     needs: [context, guard]
     if: needs.context.outputs.validate == 'true'
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
         python: ["3.12", "3.13"]
-    steps:
+    steps: &wheels-steps
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - uses: MolCrafts/molcrafts-ci/actions/setup-python@187da7ebaf00fdca4310d9dd5b0fd65d0f5d66cd
+      - uses: MolCrafts/molcrafts-ci/actions/setup-python@528483937eb9eda74781a4c1f21e60d562603786
         with:
           python-version: ${{ matrix.python }}
       # python/Cargo.toml path-deps ../../molpy; maturin runs cargo metadata
       # for every command, so molrs must be there and mounted into the
       # manylinux container at the same path.
-      - uses: MolCrafts/molcrafts-ci/actions/setup-partners@187da7ebaf00fdca4310d9dd5b0fd65d0f5d66cd
+      - uses: MolCrafts/molcrafts-ci/actions/setup-partners@528483937eb9eda74781a4c1f21e60d562603786
       - name: Partner path
         run: echo "MOLPY_DIR=$(cd "$GITHUB_WORKSPACE/../molpy" && pwd)" >> "$GITHUB_ENV"
       - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b
@@ -136,11 +135,23 @@ jobs:
           command: build
           args: >-
             --release --locked --out dist --interpreter python${{ matrix.python }}
-            ${{ matrix.os == 'macos-latest' && '--target universal2-apple-darwin' || '' }}
+            ${{ runner.os == 'macOS' && '--target universal2-apple-darwin' || '' }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: dist-${{ matrix.os }}-${{ matrix.python }}
+          name: dist-${{ runner.os }}-${{ matrix.python }}
           path: python/dist
+
+  # macOS starts once the Linux wheels are built.
+  wheels-macos:
+    name: release / wheels (macos-latest, ${{ matrix.python }})
+    needs: [context, guard, wheels]
+    if: needs.context.outputs.validate == 'true'
+    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.12", "3.13"]
+    steps: *wheels-steps
 
   sdist:
     name: release / sdist
@@ -149,8 +160,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - uses: MolCrafts/molcrafts-ci/actions/setup-python@187da7ebaf00fdca4310d9dd5b0fd65d0f5d66cd
-      - uses: MolCrafts/molcrafts-ci/actions/setup-partners@187da7ebaf00fdca4310d9dd5b0fd65d0f5d66cd
+      - uses: MolCrafts/molcrafts-ci/actions/setup-python@528483937eb9eda74781a4c1f21e60d562603786
+      - uses: MolCrafts/molcrafts-ci/actions/setup-partners@528483937eb9eda74781a4c1f21e60d562603786
       - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b
         with:
           working-directory: python
@@ -163,7 +174,7 @@ jobs:
 
   pypi:
     name: release / pypi
-    needs: [context, guard, wheels, sdist]
+    needs: [context, guard, wheels, wheels-macos, sdist]
     if: needs.context.outputs.publish == 'true'
     runs-on: ubuntu-latest
     environment: pypi
