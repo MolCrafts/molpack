@@ -1,7 +1,46 @@
+# On commit: the staged files. On push: the pushed files, then the checks of
+# .github/ci.toml that the push affects. master tests everything.
+
 default_install_hook_types: [pre-commit, pre-push]
+default_stages: [pre-commit, pre-push]
+
 repos:
-  - repo: https://github.com/MolCrafts/molcrafts-ci
-    rev: 528483937eb9eda74781a4c1f21e60d562603786
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
     hooks:
-      - id: molci-commit
-      - id: molci-push
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-merge-conflict
+      - id: check-toml
+      - id: check-yaml
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.16.0
+    hooks:
+      - id: ruff-check
+        files: ^python/
+      - id: ruff-format
+        files: ^python/
+
+  - repo: local
+    hooks:
+      - id: rustfmt
+        name: rustfmt
+        entry: rustfmt --edition 2024
+        language: system
+        types: [rust]
+
+      - id: ignored-tests
+        name: no ignored test or doctest
+        entry: '```[a-z,_]*ignore|#\[ignore'
+        language: pygrep
+        files: ^(src|docs|examples|python/src)/.*\.(rs|md)$
+
+      - id: molci
+        name: molci push
+        entry: molci push
+        language: system
+        pass_filenames: false
+        always_run: true
+        verbose: true
+        stages: [pre-push]

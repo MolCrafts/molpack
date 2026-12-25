@@ -2,7 +2,7 @@
 
 Use the Rust toolchain in `rust-toolchain.toml`, Python 3.12 and uv. Clone
 `MolCrafts/molpy` next to this repository as `../molpy`, then check out the
-exact `MOLPY_REF` in `.github/partners.env`. The native API requires molpy
+exact commit `.github/ci.toml` pins (`molci partners` does both). The native API requires molpy
 0.20.1 on the 0.20 line. Both wheels must embed that same source and compiler;
 foreign frame or region capsules raise `ValueError` when resolved.
 
@@ -14,68 +14,44 @@ workspace/
 
 ## Setup and local checks
 
-Run these commands from the repository root:
+Once per machine the first line, once per clone the others:
 
 ```bash
-uv sync --project python --group dev --no-install-project --no-install-package molcrafts-molpy
-uv run --project python molci doctor --install-hooks
-uv run --project python molci verify
+uv tool install "molcrafts-ci @ git+https://github.com/MolCrafts/molcrafts-ci@v1"
+uvx pre-commit install
+molci partners   # clones ../molpy when it is missing
 ```
 
-`molci verify` is the pre-push gate. It reuses successful checks only while
-source, dependencies, tools and built artifacts still match. `--full` reruns
-every applicable check. For an edit loop, select one gate:
-
-```bash
-uv run --project python molci run rust
-uv run --project python molci run python
-uv run --project python molci run types
-uv run --project python molci run docs
-```
-
-The shared `molpack` profile in MolCrafts CI owns the commands. The Rust gate
-runs unit tests and doctests, checks examples and feature combinations, and
-compiles the CLI without dev dependencies. The Python gates build one
-non-editable molpy wheel and one molpack wheel from the pinned checkout;
-pytest, typing and documentation use those same wheels. The sibling must be
-clean and at the pinned revision; local checks never move it.
+`scripts/ci.sh` holds the checks and `.github/ci.toml` says when each one runs.
+Repeat one with `molci check rust`. `rust` runs clippy, the unit tests and the
+doctests; `python` builds one non-editable molpy wheel and one molpack wheel from
+the `../molpy` checkout and runs pytest and ty against them; `features` checks the
+feature combinations and `docs` builds the manual. An existing `../molpy` is used
+as it is, so keep it at the pinned commit.
 
 ## Hooks and CI
 
-`.pre-commit-config.yaml` installs only the shared `molci-commit` and
-`molci-push` hooks from the immutable `CI_REF`. Pre-commit runs format, Ruff,
-hygiene and workflow checks. Pre-push runs the complete native verification.
+A commit runs rustfmt, Ruff and file hygiene on its own files. A push runs `rust`
+and `python` when it affects them. `master` runs every check on Linux, then
+`python` on macOS and Windows; a pull request from a fork gets the push checks on
+Linux. The scheme is described in
+[molcrafts-ci](https://github.com/MolCrafts/molcrafts-ci/blob/dev/docs/ci.md).
 Never bypass hooks with `--no-verify`, and never merge a red pull request.
-Push each committed snapshot from its own clean worktree.
 
-`test.yml` calls the shared context, runs native verification and the platform
-lanes, and ends in the required `test / result` check. Linux verifies all gates;
-macOS and Windows verify the built Python wheels. A fork push does not repeat
-the upstream PR matrix. `release.yml` requires successful verification of the
-exact upstream master commit before publishing. Preparing a change creates
-no release tag and publishes no package.
-
-`MOLCRAFTS_HOOK_RUNNER`, when configured, must synchronously verify the exact
-source snapshot on the execution node. No repository-local hook launcher or
-shell test script is needed.
+`release.yml` waits for a green run of exactly its commit on `master` before it
+publishes. Preparing a change creates no release tag and publishes no package.
 
 ## Dependency pins
 
-`.github/partners.env` pins molpy and the shared CI implementation. Python
-takes molpy from the sibling checkout as an editable path source. To update
-molpy, use a matching sibling worktree, change `MOLPY_REF`, and refresh the
+`.github/ci.toml` pins molpy for the checks, and `MOLPY_REF` in
+`.github/partners.env` the same commit for `release.yml`; the `rust` check compares
+them. Python takes molpy from the sibling checkout as an editable path source. To
+update molpy, use a matching sibling worktree, change both pins, and refresh the
 Cargo locks:
 
 ```bash
 cargo update -w
 cargo update --manifest-path python/Cargo.toml -w
-```
-
-Publish a shared CI revision before updating consumers. The existing command
-updates Actions, hooks, the CI pin and the Python CI dependency together:
-
-```bash
-uv run --project python molci partners pin-ci <full-published-commit-sha>
 ```
 
 ## Code style

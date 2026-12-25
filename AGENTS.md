@@ -57,13 +57,10 @@ User instructions take precedence.
 
 - Required sibling: `../molpy`, repository `MolCrafts/molpy`.
   Cargo uses `../molpy/crates/molrs`; Python also uses `molrs-ffi`.
-- `.github/partners.env` records immutable molpy and MolCrafts CI revisions.
-  Keep Cargo metadata and `rust-toolchain.toml` consistent with that source.
-  Verification rejects a mismatched or dirty sibling; never change a user's
-  checkout automatically to satisfy a check.
-- Publish shared infrastructure before pinning it in a consumer. Use
-  `molci partners pin-ci <sha>` to update Actions, hooks and the CI dependency
-  together.
+- `.github/ci.toml` pins an immutable molpy commit; `.github/partners.env` holds
+  the same one for `release.yml`. Keep Cargo metadata and `rust-toolchain.toml`
+  consistent with that source. Never change a user's checkout automatically to
+  satisfy a check.
 - `.cargo/config.toml` shares `../molpy/target` across Rust and Python builds.
   Use an explicit `CARGO_TARGET_DIR` when an isolated worktree needs that cache.
 - Features: no library defaults; `io` enables format IO, `cli` adds clap + IO,
@@ -79,20 +76,18 @@ User instructions take precedence.
 
 ## Verification and Git workflow
 
-- The pinned MolCrafts CI `molpack` profile owns gate commands. `test.yml` and
-  the two remote hooks (`molci-commit`, `molci-push`) invoke the same runner.
-  `release.yml` owns guarded publishing. Do not add tox, local shell launchers
-  or duplicate workflow check definitions.
-- Run `molci doctor --install-hooks` to configure local hooks, and `molci verify`
-  before pushing. Reuse only receipts/artifacts matching the submitted source.
-  Never bypass commit/push hooks or push a different/uncommitted source snapshot.
+- `scripts/ci.sh` owns the check commands and `.github/ci.toml` when they run:
+  `rust` and `python` on push, every check on `master`. `release.yml` owns guarded
+  publishing. Do not add tox or duplicate check definitions.
+- Install the hooks with `uvx pre-commit install` and repeat a check with
+  `molci check NAME`. Never bypass commit/push hooks.
 - Tests belong to the behavior's owner: Rust in-module unit tests, Rust doctests
   and Python binding tests. Use RED → GREEN for defects. Preserve meaningful
   assertions; lifecycle tests use existing stage doubles when no solver result
   is under test. Do not add ad hoc e2e/regression/benchmark infrastructure.
 - Focused Rust tests: `cargo test --locked --lib --features cli <filter>`.
-  Full verification includes formatting, Clippy, Rust features/standalone CLI,
-  locked dependencies, matching non-editable wheels, pytest, types and strict docs.
+  `master` also checks the Rust features and the standalone CLI and builds the
+  strict docs.
 - `origin` is the Roy-Kid fork; `upstream` is MolCrafts. Commit on `dev`, with no
   feature branches; pull requests target `dev`. Never push directly to upstream
   master, force-push or rebase an upstream branch. Do not merge or publish without the user's instruction.

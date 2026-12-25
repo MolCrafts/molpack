@@ -1,0 +1,31 @@
+# When each check of scripts/ci.sh runs: MolCrafts/molcrafts-ci/docs/ci.md.
+[tools]
+python = "3.12"
+rust = true
+
+# Cargo.toml and python/pyproject.toml take molpy from ../molpy: a full commit,
+# never a branch. The same as MOLPY_REF in partners.env, which release.yml reads.
+[partners]
+molpy = "MolCrafts/molpy@5381bd51a4aa84369169a8f40a1009435fadb6ba"
+
+[check.rust]
+paths = ["src/*", "examples/*", "docs/*", "README.md", "Cargo.*", "python/Cargo.*", "rust-toolchain.toml", ".cargo/*"]
+run = "scripts/ci.sh rust"
+
+[check.python]
+paths = ["src/*", "python/*", "Cargo.*", "rust-toolchain.toml", ".cargo/*"]
+os = ["linux", "macos", "windows"]
+timeout = 60
+run = "scripts/ci.sh python"
+
+[check.features]
+stage = "master"
+run = "scripts/ci.sh features"
+
+[check.docs]
+stage = "master"
+run = "scripts/ci.sh docs"
+
+[check.lint]
+stage = "master"
+run = "uvx pre-commit run --all-files --show-diff-on-failure"
