@@ -6,7 +6,7 @@ name: release
 # checked out into ../molpy at the version [partners] of .github/ci.toml names.
 #
 # A dispatch is the dry run, on any branch: the same CI and builds,
-# `cargo publish --dry-run`, no upload and no Release. Only a tag push on
+# `cargo publish --dry-run` against the checked-out molrs, no upload and no Release. Only a tag push on
 # MolCrafts uploads. Every upload skips a version the registry already has.
 #
 # Trusted publishing names this file, release.yml, and one environment per
@@ -61,7 +61,13 @@ jobs:
         with:
           cache: molpack-release
           workspaces: ../molpy -> target
+      # Reports a molrs version that is not on crates.io yet; a release needs it.
       - run: cargo publish --dry-run --locked
+        continue-on-error: true
+      # Packages and compiles the crate against the molrs of [partners].
+      - run: >-
+          cargo publish --dry-run --locked
+          --config 'patch.crates-io.molcrafts-molrs.path="../molpy/crates/molrs"'
 
   publish-crate:
     name: release / publish crate
@@ -102,14 +108,15 @@ jobs:
         python: ["3.12", "3.13"]
     steps: &wheels-steps
       - uses: actions/checkout@v7.0.1
-      - uses: MolCrafts/molcrafts-ci/actions/setup-python@v1
-        with:
-          python-version: ${{ matrix.python }}
       # python/Cargo.toml path-deps ../../molpy; maturin runs cargo metadata
       # for every command, so molrs must be there and mounted into the
       # manylinux container at the same path.
       - uses: MolCrafts/molcrafts-ci/actions/setup-molci@v1
       - run: molci partners
+      # After setup-molci, whose own python3 has no pip for maturin to use.
+      - uses: MolCrafts/molcrafts-ci/actions/setup-python@v1
+        with:
+          python-version: ${{ matrix.python }}
       - name: Partner path
         run: echo "MOLPY_DIR=$(cd "$GITHUB_WORKSPACE/../molpy" && pwd)" >> "$GITHUB_ENV"
       - uses: PyO3/maturin-action@v1.51.0
@@ -143,9 +150,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: MolCrafts/molcrafts-ci/actions/setup-python@v1
       - uses: MolCrafts/molcrafts-ci/actions/setup-molci@v1
       - run: molci partners
+      - uses: MolCrafts/molcrafts-ci/actions/setup-python@v1
       - uses: PyO3/maturin-action@v1.51.0
         with:
           working-directory: python
