@@ -3,8 +3,7 @@ name: release
 # A `v*` tag on MolCrafts/molpack, whose commit passed test.yml on master:
 # crates.io (molcrafts-molpack), PyPI (Linux and universal2 macOS wheels for
 # Python 3.12 and 3.13, plus the sdist), and the GitHub Release. molrs is
-# checked out by setup-partners into ../molpy at the
-# same repository and ref as .github/partners.env.
+# checked out into ../molpy at the version [partners] of .github/ci.toml names.
 #
 # A dispatch is the dry run, on any branch: the same CI and builds,
 # `cargo publish --dry-run`, no upload and no Release. Only a tag push on
@@ -33,22 +32,14 @@ defaults:
     shell: bash
 
 jobs:
-  context:
-    name: release
-    uses: MolCrafts/molcrafts-ci/.github/workflows/context.yml@528483937eb9eda74781a4c1f21e60d562603786
-    with:
-      profile: molpack
-
   guard:
     name: release / guard
     permissions:
       contents: read
       actions: read
-    needs: context
-    if: needs.context.outputs.validate == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0
       - uses: MolCrafts/molcrafts-ci/actions/setup-molci@v1
@@ -59,13 +50,14 @@ jobs:
 
   crate:
     name: release / crate
-    needs: [context, guard]
-    if: needs.context.outputs.publish != 'true'
+    needs: [guard]
+    if: github.event_name != 'push'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - uses: MolCrafts/molcrafts-ci/actions/setup-partners@528483937eb9eda74781a4c1f21e60d562603786
-      - uses: MolCrafts/molcrafts-ci/actions/setup-rust@528483937eb9eda74781a4c1f21e60d562603786
+      - uses: actions/checkout@v7.0.1
+      - uses: MolCrafts/molcrafts-ci/actions/setup-molci@v1
+      - run: molci partners
+      - uses: MolCrafts/molcrafts-ci/actions/setup-rust@v1
         with:
           cache: molpack-release
           workspaces: ../molpy -> target
@@ -73,21 +65,22 @@ jobs:
 
   publish-crate:
     name: release / publish crate
-    needs: [context, guard]
-    if: needs.context.outputs.publish == 'true'
+    needs: [guard]
+    if: github.event_name == 'push' && github.repository_owner == 'MolCrafts'
     runs-on: ubuntu-latest
     environment: crates-io
     permissions:
       id-token: write
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - uses: MolCrafts/molcrafts-ci/actions/setup-partners@528483937eb9eda74781a4c1f21e60d562603786
-      - uses: MolCrafts/molcrafts-ci/actions/setup-rust@528483937eb9eda74781a4c1f21e60d562603786
+      - uses: actions/checkout@v7.0.1
+      - uses: MolCrafts/molcrafts-ci/actions/setup-molci@v1
+      - run: molci partners
+      - uses: MolCrafts/molcrafts-ci/actions/setup-rust@v1
         with:
           cache: molpack-release
           workspaces: ../molpy -> target
       - id: auth
-        uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9
+        uses: rust-lang/crates-io-auth-action@v1.0.6
       - env:
           CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
         run: |
@@ -101,25 +94,25 @@ jobs:
   # One wheel per OS per supported Python; each macOS wheel is universal2.
   wheels:
     name: release / wheels (ubuntu-latest, ${{ matrix.python }})
-    needs: [context, guard]
-    if: needs.context.outputs.validate == 'true'
+    needs: [guard]
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
         python: ["3.12", "3.13"]
     steps: &wheels-steps
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - uses: MolCrafts/molcrafts-ci/actions/setup-python@528483937eb9eda74781a4c1f21e60d562603786
+      - uses: actions/checkout@v7.0.1
+      - uses: MolCrafts/molcrafts-ci/actions/setup-python@v1
         with:
           python-version: ${{ matrix.python }}
       # python/Cargo.toml path-deps ../../molpy; maturin runs cargo metadata
       # for every command, so molrs must be there and mounted into the
       # manylinux container at the same path.
-      - uses: MolCrafts/molcrafts-ci/actions/setup-partners@528483937eb9eda74781a4c1f21e60d562603786
+      - uses: MolCrafts/molcrafts-ci/actions/setup-molci@v1
+      - run: molci partners
       - name: Partner path
         run: echo "MOLPY_DIR=$(cd "$GITHUB_WORKSPACE/../molpy" && pwd)" >> "$GITHUB_ENV"
-      - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b
+      - uses: PyO3/maturin-action@v1.51.0
         with:
           working-directory: python
           manylinux: auto
@@ -128,7 +121,7 @@ jobs:
           args: >-
             --release --locked --out dist --interpreter python${{ matrix.python }}
             ${{ runner.os == 'macOS' && '--target universal2-apple-darwin' || '' }}
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+      - uses: actions/upload-artifact@v7.0.2
         with:
           name: dist-${{ runner.os }}-${{ matrix.python }}
           path: python/dist
@@ -136,8 +129,7 @@ jobs:
   # macOS starts once the Linux wheels are built.
   wheels-macos:
     name: release / wheels (macos-latest, ${{ matrix.python }})
-    needs: [context, guard, wheels]
-    if: needs.context.outputs.validate == 'true'
+    needs: [guard, wheels]
     runs-on: macos-latest
     strategy:
       fail-fast: false
@@ -147,51 +139,51 @@ jobs:
 
   sdist:
     name: release / sdist
-    needs: [context, guard]
-    if: needs.context.outputs.validate == 'true'
+    needs: [guard]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - uses: MolCrafts/molcrafts-ci/actions/setup-python@528483937eb9eda74781a4c1f21e60d562603786
-      - uses: MolCrafts/molcrafts-ci/actions/setup-partners@528483937eb9eda74781a4c1f21e60d562603786
-      - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b
+      - uses: actions/checkout@v7.0.1
+      - uses: MolCrafts/molcrafts-ci/actions/setup-python@v1
+      - uses: MolCrafts/molcrafts-ci/actions/setup-molci@v1
+      - run: molci partners
+      - uses: PyO3/maturin-action@v1.51.0
         with:
           working-directory: python
           command: sdist
           args: --out dist
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+      - uses: actions/upload-artifact@v7.0.2
         with:
           name: dist-sdist
           path: python/dist
 
   pypi:
     name: release / pypi
-    needs: [context, guard, wheels, wheels-macos, sdist]
-    if: needs.context.outputs.publish == 'true'
+    needs: [guard, wheels, wheels-macos, sdist]
+    if: github.event_name == 'push' && github.repository_owner == 'MolCrafts'
     runs-on: ubuntu-latest
     environment: pypi
     permissions:
       id-token: write
     steps:
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+      - uses: actions/download-artifact@v8.0.2
         with:
           path: dist
           pattern: dist-*
           merge-multiple: true
-      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086
+      - uses: pypa/gh-action-pypi-publish@v1.14.3
         with:
           packages-dir: dist
           skip-existing: true
 
   github:
     name: release / github
-    needs: [context, guard, publish-crate, pypi]
-    if: needs.context.outputs.publish == 'true'
+    needs: [guard, publish-crate, pypi]
+    if: github.event_name == 'push' && github.repository_owner == 'MolCrafts'
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+      - uses: actions/download-artifact@v8.0.2
         with:
           path: dist
           pattern: dist-*

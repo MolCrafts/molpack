@@ -24,14 +24,6 @@ python_env() {
 }
 
 rust() {
-    # release.yml checks molpy out at the commit in partners.env, everything else
-    # at the one in ci.toml.
-    local ref
-    ref=$(sed -n 's/^MOLPY_REF=//p' .github/partners.env)
-    grep -q "^molpy = \"MolCrafts/molpy@$ref\"" .github/ci.toml || {
-        echo ".github/partners.env and .github/ci.toml pin different molpy commits" >&2
-        exit 1
-    }
     diff <(grep '^channel' rust-toolchain.toml) <(grep '^channel' ../molpy/rust-toolchain.toml) || {
         echo "molpack and ../molpy must use the same Rust toolchain" >&2
         exit 1
