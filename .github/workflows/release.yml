@@ -165,7 +165,8 @@ jobs:
 
   pypi:
     name: release / pypi
-    needs: [guard, wheels, wheels-macos, sdist]
+    # After the crate: a version crates.io refuses must not reach PyPI.
+    needs: [guard, publish-crate, wheels, wheels-macos, sdist]
     if: github.event_name == 'push' && github.repository_owner == 'MolCrafts'
     runs-on: ubuntu-latest
     environment: pypi
