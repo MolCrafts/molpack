@@ -3,10 +3,12 @@
 python = "3.12"
 rust = true
 
-# Cargo.toml and python/pyproject.toml take molpy from ../molpy: a full commit,
-# never a branch. The same as MOLPY_REF in partners.env, which release.yml reads.
+# Cargo.toml and python/pyproject.toml take molpy from ../molpy: a version tag,
+# never a branch. Capsule fingerprints include the molrs source, so both wheels must
+# embed this version. After changing it, refresh both locks:
+#   cargo update -w && (cd python && cargo update -w)
 [partners]
-molpy = "MolCrafts/molpy@5381bd51a4aa84369169a8f40a1009435fadb6ba"
+molpy = "MolCrafts/molpy@0.20.1-dev.1"
 
 [check.rust]
 paths = ["src/*", "examples/*", "docs/*", "README.md", "Cargo.*", "python/Cargo.*", "rust-toolchain.toml", ".cargo/*"]

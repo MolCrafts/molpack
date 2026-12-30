@@ -56,7 +56,7 @@ maturin develop --release
 ```
 
 This builds against the local `molpack` Rust crate under `../` and the sibling
-`molpy` checkout. Use the revision in `.github/partners.env` and build both
+`molpy` checkout. Use the version in `.github/ci.toml` and build both
 wheels with the same Rust toolchain so their capsule fingerprints agree.
 
 ## Verification

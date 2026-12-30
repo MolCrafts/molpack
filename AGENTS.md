@@ -57,8 +57,8 @@ User instructions take precedence.
 
 - Required sibling: `../molpy`, repository `MolCrafts/molpy`.
   Cargo uses `../molpy/crates/molrs`; Python also uses `molrs-ffi`.
-- `.github/ci.toml` pins an immutable molpy commit; `.github/partners.env` holds
-  the same one for `release.yml`. Keep Cargo metadata and `rust-toolchain.toml`
+- `[partners]` in `.github/ci.toml` names the molpy version that the checks and
+  `release.yml` build against. Keep Cargo metadata and `rust-toolchain.toml`
   consistent with that source. Never change a user's checkout automatically to
   satisfy a check.
 - `.cargo/config.toml` shares `../molpy/target` across Rust and Python builds.

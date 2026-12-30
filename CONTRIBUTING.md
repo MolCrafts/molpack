@@ -43,10 +43,9 @@ publishes. Preparing a change creates no release tag and publishes no package.
 
 ## Dependency pins
 
-`.github/ci.toml` pins molpy for the checks, and `MOLPY_REF` in
-`.github/partners.env` the same commit for `release.yml`; the `rust` check compares
-them. Python takes molpy from the sibling checkout as an editable path source. To
-update molpy, use a matching sibling worktree, change both pins, and refresh the
+`[partners]` in `.github/ci.toml` names the molpy version, a tag, that the checks
+and `release.yml` build against. Python takes molpy from the sibling checkout as an editable path source. To
+update molpy, use a matching sibling worktree, change that version, and refresh the
 Cargo locks:
 
 ```bash

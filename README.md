@@ -127,15 +127,15 @@ the remaining details.
 ## Building from source
 
 molpack is built against a [molpy](https://github.com/MolCrafts/molpy) checkout
-placed next to this repository, at the revision recorded as `MOLPY_REF` in
-`.github/ci.toml`. The Rust toolchain is pinned by `rust-toolchain.toml`.
+placed next to this repository, at the version that `[partners]` in
+`.github/ci.toml` names. The Rust toolchain is pinned by `rust-toolchain.toml`.
 Build output goes to `../molpy/target`, which both repositories share.
 
 ```bash
 git clone https://github.com/MolCrafts/molpack.git
 git clone https://github.com/MolCrafts/molpy.git
 cd molpack
-git -C ../molpy checkout "$(sed -n 's/^MOLPY_REF=//p' .github/partners.env)"
+git -C ../molpy checkout "$(sed -n 's/^molpy = ".*@\(.*\)"/\1/p' .github/ci.toml)"
 cargo build --release --features cli
 cargo test --locked --lib --features cli
 cargo test --locked --doc --features cli
