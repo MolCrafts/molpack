@@ -1,25 +1,7 @@
 version: 2
+# No cargo: molrs is a path dependency in ../molpy, outside this repository,
+# and Dependabot fails on manifests it cannot fetch.
 updates:
-  - package-ecosystem: cargo
-    directory: /
-    schedule:
-      interval: weekly
-      day: monday
-    open-pull-requests-limit: 5
-    target-branch: dev
-    groups:
-      patch-updates:
-        update-types:
-          - patch
-
-  - package-ecosystem: cargo
-    directory: /python
-    schedule:
-      interval: weekly
-      day: monday
-    open-pull-requests-limit: 5
-    target-branch: dev
-
   - package-ecosystem: github-actions
     directory: /
     schedule:
