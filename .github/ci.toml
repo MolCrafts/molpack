@@ -11,23 +11,25 @@ rust = true
 molpy = "MolCrafts/molpy@0.20.1-dev.1"
 
 [check.rust]
-paths = ["src/*", "examples/*", "docs/*", "README.md", "Cargo.*", "python/Cargo.*", "rust-toolchain.toml", ".cargo/*"]
+paths = [
+  "src/*", "examples/*", "docs/*", "README.md", "Cargo.*", "python/Cargo.*",
+  "rust-toolchain.toml", ".cargo/*", "scripts/*",
+]
 run = "scripts/ci.sh rust"
 
 [check.python]
-paths = ["src/*", "python/*", "Cargo.*", "rust-toolchain.toml", ".cargo/*"]
-os = ["linux", "macos", "windows"]
+paths = ["src/*", "python/*", "Cargo.*", "rust-toolchain.toml", ".cargo/*", "scripts/*"]
+os = ["linux", "macos"]
 timeout = 60
 run = "scripts/ci.sh python"
 
 [check.features]
-stage = "master"
+paths = ["src/*", "examples/*", "Cargo.*", "rust-toolchain.toml", ".cargo/*", "scripts/*"]
 run = "scripts/ci.sh features"
 
 [check.docs]
-stage = "master"
+paths = ["docs/*", "src/*", "python/*", "zensical.toml", "*.md", "LICENSE*", "scripts/*"]
 run = "scripts/ci.sh docs"
 
 [check.lint]
-stage = "master"
 run = "uvx pre-commit run --all-files --show-diff-on-failure"

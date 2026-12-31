@@ -45,9 +45,7 @@ features() {
 python() {
     python_env
     PYTHONWARNDEFAULTENCODING=1 uv run --no-sync --directory python pytest -q
-    if [ "$(uname)" = Linux ]; then
-        uv run --no-sync --directory python ty check python tests examples
-    fi
+    uv run --no-sync --directory python ty check python tests examples
 }
 
 docs() {
