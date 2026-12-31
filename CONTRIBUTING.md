@@ -31,10 +31,10 @@ as it is, so keep it at the pinned commit.
 
 ## Hooks and CI
 
-A commit runs rustfmt, Ruff and file hygiene on its own files. A push runs `rust`
-and `python` when it affects them. `master` runs every check on Linux, then
-`python` on macOS and Windows; a pull request from a fork gets the push checks on
-Linux. The scheme is described in
+A commit runs rustfmt, Ruff and file hygiene on its own files. A push runs every
+check of `.github/ci.toml` that it can break, to the end. GitHub repeats all of
+them on Linux, for a pull request into `master` or from a fork, and on macOS too
+after the merge into `master`. The scheme is described in
 [molcrafts-ci](https://github.com/MolCrafts/molcrafts-ci/blob/dev/docs/ci.md).
 Never bypass hooks with `--no-verify`, and never merge a red pull request.
 

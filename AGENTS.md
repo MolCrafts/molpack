@@ -77,7 +77,7 @@ User instructions take precedence.
 ## Verification and Git workflow
 
 - `scripts/ci.sh` owns the check commands and `.github/ci.toml` when they run:
-  `rust` and `python` on push, every check on `master`. `release.yml` owns guarded
+  a push runs all that it can break, and `master` repeats them. `release.yml` owns guarded
   publishing. Do not add tox or duplicate check definitions.
 - Install the hooks with `uvx pre-commit install` and repeat a check with
   `molci check NAME`. Never bypass commit/push hooks.
@@ -86,8 +86,7 @@ User instructions take precedence.
   assertions; lifecycle tests use existing stage doubles when no solver result
   is under test. Do not add ad hoc e2e/regression/benchmark infrastructure.
 - Focused Rust tests: `cargo test --locked --lib --features cli <filter>`.
-  `master` also checks the Rust features and the standalone CLI and builds the
-  strict docs.
+  The other checks cover the Rust features, the standalone CLI and the strict docs.
 - `origin` is the Roy-Kid fork; `upstream` is MolCrafts. Commit on `dev`, with no
   feature branches; pull requests target `dev`. Never push directly to upstream
   master, force-push or rebase an upstream branch. Do not merge or publish without the user's instruction.
