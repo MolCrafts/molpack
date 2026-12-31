@@ -1,6 +1,6 @@
 ---
 title: molpack
-description: Packmol-grade molecular packing in pure Rust, with Python bindings.
+description: "Builds initial configurations for molecular simulation: a Rust library, a molpack executable for Packmol-style input files, and a Python package."
 hide:
   - navigation
   - toc
@@ -220,7 +220,7 @@ Dense summary of what the engine and each surface cover.
   </div>
   <div>
     <dt>Rust</dt>
-    <dd>Native builders, callbacks, in-loop optimizers, and feature-gated IO / FF / rayon.</dd>
+    <dd>Native builders, callbacks, in-loop optimizers, and feature-gated IO / CLI / rayon.</dd>
   </div>
 </dl>
 

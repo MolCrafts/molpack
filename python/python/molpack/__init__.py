@@ -1,4 +1,4 @@
-"""molpack — Packmol-grade molecular packing with Python bindings."""
+"""molpack — builds initial configurations for molecular simulation."""
 
 from importlib.metadata import version as _dist_version
 

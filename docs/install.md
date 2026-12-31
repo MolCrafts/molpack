@@ -39,8 +39,11 @@ needs molrs's `ff` feature; enable it on your own `molcrafts-molrs` dependency.
 
 ```toml
 # Cargo.toml — common combinations
-molcrafts-molpack = { version = "0.5", features = ["io", "rayon"] }
+molcrafts-molpack = { version = "0.8", features = ["io", "rayon"] }
 ```
+
+The registries currently carry release 0.4.0; version 0.8.0 is the source
+tree, built as described under [Build from source](#build-from-source).
 
 ## Python binding
 
@@ -68,7 +71,7 @@ print(molpack.GencanPack)
 
 When you are modifying the crate or Python binding, check out **molpy** as a
 sibling (path deps resolve `../molpy/crates/molrs`). The partner revision is
-recorded in `.github/partners.env`. Build both wheels from that molpy checkout
+recorded in `.github/ci.toml`. Build both wheels from that molpy checkout
 with the same Rust toolchain: a frame or region capsule from another source,
 compiler or handle layout is rejected with `ValueError`.
 

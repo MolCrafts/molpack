@@ -1,11 +1,12 @@
 # Python
 
-Packmol-grade molecular packing in Rust, with a first-class Python binding.
+The Python package of molpack, which builds initial configurations for
+molecular simulation.
 
 `molpack` arranges $N$ molecule types under geometric restraints without
 overlaps. The engine is a faithful port of Packmol's GENCAN-driven algorithm
-(Martínez *et al.* 2009); five canonical workloads stay pinned against Packmol
-reference output.
+(Martínez *et al.* 2009). The five Packmol example workloads ship as programs
+under `examples/`; the test suite does not compare their output with Packmol's.
 
 ## At a glance
 

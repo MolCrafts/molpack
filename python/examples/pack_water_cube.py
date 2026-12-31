@@ -1,7 +1,7 @@
 """Pack 100 water molecules into a 30x30x30 cubic box.
 
 Minimal example — builds the template with ``molpy.core.Frame`` (no PDB
-file), so it needs ``molcrafts-molrs`` but no structure files on disk.
+file), so it needs ``molcrafts-molpy`` but no structure files on disk.
 """
 
 from __future__ import annotations

@@ -15,8 +15,11 @@ __pycache__/
 *.dylib
 *.pyd
 .venv/
+.tox/
 dist/
 *.egg-info/
+# A lock resolved against the sibling ../molpy checkout records that checkout's metadata, not the pin.
+uv.lock
 # pytest-benchmark cache (regenerated on each run)
 .benchmarks/
 
@@ -62,3 +65,7 @@ site/
 # example outputs
 examples/pack_peo/out/
 python/examples/out/
+
+# Local agent scratch
+.agents/
+.codex/

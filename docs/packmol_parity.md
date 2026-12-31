@@ -2,8 +2,8 @@
 
 molpack tracks the original Packmol's behavior (`L. Martínez et al.,
 J. Comput. Chem. 2009`). Coordinates are not byte-identical with the
-same seed, but functional equivalence is enforced on five canonical
-workloads.
+same seed. The five Packmol example workloads ship as programs under
+`examples/`; the test suite does not compare their output with Packmol's.
 
 For script syntax, use the official
 [Packmol user guide](https://m3g.github.io/packmol/userguide.shtml). This page
@@ -91,16 +91,17 @@ The five canonical workloads ship as runnable programs under `examples/`:
 cargo run --release --example pack_mixture --features io
 ```
 
-Each prints the same quantities a parity check needs — atom and molecule
-counts against the expanded target specs, and the violation metrics against
-tolerance / precision. There is no automated batch harness for them; a
+Each builds the targets of one Packmol example and runs `GencanPack` on them;
+setting `MOLPACK_EXAMPLE_PROGRESS` attaches a `ProgressCallback`, which prints
+progress lines to `stderr`. The test suite and the CI gates do not run them,
+and nothing in the repository compares their output with Packmol's; a
 measurement system for packing quality is being designed.
 
 ### Violation metrics
 
-Each side reports `max_distance_violation`, `max_constraint_penalty`,
-`violating_pairs`, and `violating_atoms`. Both packers must satisfy the
-same thresholds.
+A run returns a `State` with `fdist`, the maximum inter-molecular distance
+violation at termination, and `frest`, the maximum constraint violation.
+`converged` is `fdist < precision && frest < precision`.
 
 ## Accepted differences
 
